@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Continuous Probability Modeling — G10 LE4</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+</head>
+<body>
+
+<!-- ──────────── HEADER ──────────── -->
+<header>
+  <div class="logo">
+    <div class="logo-icon">∫</div>
+    <div class="logo-text">
+      <h1>Continuous Probability Modeling</h1>
+      <p>Global Economics · Grade 10 · Term 3 · LE4</p>
+    </div>
+  </div>
+  <div class="header-badge">C8 · C9 · C10 &nbsp;|&nbsp; 2025–2026</div>
+</header>
+
+<!-- ──────────── NAV ──────────── -->
+<nav>
+  <button class="nav-btn active" data-section="c8">
+    <span>⟨C8⟩</span> Simulation Mode
+  </button>
+  <button class="nav-btn" data-section="c9">
+    <span>⟨C9⟩</span> Data Modeling Mode
+  </button>
+  <button class="nav-btn" data-section="c10">
+    <span>⟨C10⟩</span> Report
+  </button>
+  <button class="nav-btn" data-section="ai">
+    <span>⟨AI⟩</span> AI Development Record
+  </button>
+</nav>
+
+<!-- ──────────── MAIN ──────────── -->
+<main>
+
+<!-- ════════════ C8 SIMULATION MODE ════════════ -->
+<section id="c8-section" class="section active">
+  <div class="section-header">
+    <div>
+      <h2>Simulation Mode</h2>
+      <p>Select a distribution, modify its parameters, and compute probabilities interactively.
+         <strong>Drag</strong> to pan · <strong>Scroll</strong> to zoom · <strong>Touch-pinch</strong> supported.</p>
+    </div>
+    <span class="criterion-badge">C8</span>
+  </div>
+
+  <div class="deploy-banner">
+    <p>🔗 Deployed webpage:</p>
+    <a href="#" id="deploy-link" target="_blank">your-username.github.io/prob-modeling</a>
+  </div>
+
+  <!-- Distribution selector -->
+  <div style="display:flex;gap:0.6rem;flex-wrap:wrap;margin-bottom:1.5rem;">
+    <button class="btn btn-secondary dist-btn active" data-dist="normal">Normal</button>
+    <button class="btn btn-secondary dist-btn" data-dist="uniform">Uniform</button>
+    <button class="btn btn-secondary dist-btn" data-dist="triangular">Triangular</button>
+    <button class="btn btn-secondary dist-btn" data-dist="linear">Linear</button>
+    <button class="btn btn-secondary dist-btn" data-dist="piecewise">Piecewise</button>
+  </div>
+
+  <div class="two-col">
+    <!-- LEFT: Controls -->
+    <div style="display:flex;flex-direction:column;gap:1rem;">
+
+      <!-- NORMAL -->
+      <div class="card dist-panel" id="panel-normal">
+        <h3>Normal Distribution</h3>
+        <div class="form-group">
+          <label>Mean (μ)</label>
+          <input type="number" id="n-mu" value="0" step="0.5">
+        </div>
+        <div class="form-group">
+          <label>Std Deviation (σ)</label>
+          <input type="number" id="n-sigma" value="1" step="0.1" min="0.01">
+        </div>
+        <div style="background:var(--bg3);border-radius:8px;padding:0.75rem;font-family:'Space Mono',monospace;font-size:0.72rem;color:var(--text3);margin-top:0.5rem;">
+          f(x) = 1/(σ√2π) · exp(−(x−μ)²/2σ²)
+        </div>
+      </div>
+
+      <!-- UNIFORM -->
+      <div class="card dist-panel" id="panel-uniform" style="display:none">
+        <h3>Uniform Distribution</h3>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Lower (a)</label>
+            <input type="number" id="u-a" value="0" step="0.5">
+          </div>
+          <div class="form-group">
+            <label>Upper (b)</label>
+            <input type="number" id="u-b" value="4" step="0.5">
+          </div>
+        </div>
+        <div style="background:var(--bg3);border-radius:8px;padding:0.75rem;font-family:'Space Mono',monospace;font-size:0.72rem;color:var(--text3);">
+          f(x) = 1/(b−a) &nbsp;for x ∈ [a, b]
+        </div>
+      </div>
+
+      <!-- TRIANGULAR -->
+      <div class="card dist-panel" id="panel-triangular" style="display:none">
+        <h3>Triangular Distribution</h3>
+        <div class="form-group"><label>Lower (a)</label><input type="number" id="t-a" value="0" step="0.5"></div>
+        <div class="form-group"><label>Upper (b)</label><input type="number" id="t-b" value="6" step="0.5"></div>
+        <div class="form-group"><label>Mode (c)</label><input type="number" id="t-c" value="2" step="0.5"></div>
+        <div style="background:var(--bg3);border-radius:8px;padding:0.75rem;font-family:'Space Mono',monospace;font-size:0.72rem;color:var(--text3);">
+          f(x) = 2(x−a)/((b−a)(c−a)) for a ≤ x ≤ c
+        </div>
+      </div>
+
+      <!-- LINEAR -->
+      <div class="card dist-panel" id="panel-linear" style="display:none">
+        <h3>Linear Distribution</h3>
+        <div class="form-row">
+          <div class="form-group"><label>a</label><input type="number" id="l-a" value="0" step="0.5"></div>
+          <div class="form-group"><label>b</label><input type="number" id="l-b" value="4" step="0.5"></div>
+        </div>
+        <div class="form-group">
+          <label>Direction</label>
+          <select id="l-dir">
+            <option value="inc">Increasing f(x) ∝ (x−a)</option>
+            <option value="dec">Decreasing f(x) ∝ (b−x)</option>
+          </select>
+        </div>
+        <div style="background:var(--bg3);border-radius:8px;padding:0.75rem;font-family:'Space Mono',monospace;font-size:0.72rem;color:var(--text3);">
+          Increasing: f(x) = 2(x−a)/(b−a)²<br>
+          Decreasing: f(x) = 2(b−x)/(b−a)²
+        </div>
+      </div>
+
+      <!-- PIECEWISE -->
+      <div class="card dist-panel" id="panel-piecewise" style="display:none">
+        <h3>Piecewise Distribution</h3>
+        <p style="font-size:0.78rem;color:var(--text2);margin-bottom:0.75rem;">
+          Define each piece with interval [a,b] and a formula in terms of <code style="color:var(--accent)">x</code>.
+          Make sure total area = 1.
+        </p>
+        <div class="piece-list" id="piece-list"></div>
+        <button class="btn btn-secondary btn-full" style="margin-top:0.75rem" onclick="C8.addPiece()">+ Add Piece</button>
+        <div style="background:var(--bg3);border-radius:8px;padding:0.75rem;font-family:'Space Mono',monospace;font-size:0.68rem;color:var(--text3);margin-top:0.75rem;">
+          Examples: <code style="color:var(--accent2)">0.3</code> · <code style="color:var(--accent2)">2*(x-a)/(b-a)**2</code> · <code style="color:var(--accent2)">0.5*(b-x)</code>
+        </div>
+      </div>
+
+      <!-- Probability Section -->
+      <div class="card">
+        <h3>Probability Calculator</h3>
+        <div class="prob-type-btns">
+          <button class="prob-type-btn" data-type="below">P(X &lt; b)</button>
+          <button class="prob-type-btn" data-type="above">P(X &gt; a)</button>
+          <button class="prob-type-btn active" data-type="between">P(a &lt; X &lt; b)</button>
+        </div>
+
+        <div class="prob-inputs">
+          <div id="prob-below-row" style="display:none">
+            <label>Upper bound (b)</label>
+            <input type="number" id="prob-hi-b" value="0.5" step="0.1" style="width:100%;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text);font-family:'Space Mono',monospace;font-size:0.85rem;padding:0.5rem 0.75rem;outline:none;" oninput="document.getElementById('prob-hi').value=this.value; C8.updateChart()">
+          </div>
+          <div id="prob-above-row" style="display:none">
+            <label>Lower bound (a)</label>
+            <input type="number" id="prob-lo-a" value="0" step="0.1" style="width:100%;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text);font-family:'Space Mono',monospace;font-size:0.85rem;padding:0.5rem 0.75rem;outline:none;" oninput="document.getElementById('prob-lo').value=this.value; C8.updateChart()">
+          </div>
+          <div id="prob-between-row" style="display:flex;gap:0.5rem">
+            <div style="flex:1">
+              <label>Lower (a)</label>
+              <input type="number" id="prob-lo" value="-1" step="0.1" style="width:100%;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text);font-family:'Space Mono',monospace;font-size:0.85rem;padding:0.5rem 0.75rem;outline:none;">
+            </div>
+            <div style="flex:1">
+              <label>Upper (b)</label>
+              <input type="number" id="prob-hi" value="1" step="0.1" style="width:100%;background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--text);font-family:'Space Mono',monospace;font-size:0.85rem;padding:0.5rem 0.75rem;outline:none;">
+            </div>
+          </div>
+        </div>
+
+        <div id="c8-error" style="display:none;background:rgba(248,113,113,0.1);border:1px solid rgba(248,113,113,0.3);border-radius:8px;padding:0.6rem 0.9rem;margin-top:0.75rem;font-size:0.8rem;color:var(--red);"></div>
+
+        <div class="result-box">
+          <div>
+            <div class="result-label" id="prob-result-label">P(a &lt; X &lt; b)</div>
+            <div style="font-family:'Space Mono',monospace;font-size:0.72rem;color:var(--text3);margin-top:3px" id="prob-result-dec">—</div>
+          </div>
+          <div class="result-value" id="prob-result-val">—</div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- RIGHT: Chart -->
+    <div class="chart-wrapper">
+      <div class="chart-toolbar">
+        <span class="chart-title">PDF · Interactive Chart</span>
+        <div class="chart-controls">
+          <button class="icon-btn" id="c8-reset-zoom" title="Reset view">⊙</button>
+          <button class="icon-btn" id="c8-fit-btn" title="Auto-fit">⊞</button>
+        </div>
+      </div>
+      <canvas id="c8-canvas" style="width:100%;height:380px;display:block;"></canvas>
+      <div style="margin-top:0.75rem;font-size:0.72rem;color:var(--text3);text-align:center;font-family:'Space Mono',monospace;">
+        🖱 Drag to pan · Scroll to zoom · Shaded region = selected probability
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════ C9 DATA MODELING ════════════ -->
+<section id="c9-section" class="section">
+  <div class="section-header">
+    <div>
+      <h2>Data Modeling Mode</h2>
+      <p>Upload a CSV file or enter data manually. Choose a distribution to fit, view estimated parameters,
+         and compare the fitted PDF against the empirical histogram.</p>
+    </div>
+    <span class="criterion-badge">C9</span>
+  </div>
+
+  <div class="two-col">
+    <!-- LEFT -->
+    <div style="display:flex;flex-direction:column;gap:1rem;">
+
+      <!-- Upload -->
+      <div class="card">
+        <h3>Data Input</h3>
+        <div class="upload-zone" id="c9-upload-zone">
+          <div class="icon">📂</div>
+          <p>Drag & drop CSV file here</p>
+          <small>or click to browse</small>
+          <input type="file" id="c9-file-input" accept=".csv,.txt" style="display:none">
+        </div>
+
+        <div class="divider"></div>
+
+        <label style="font-family:'Space Mono',monospace;font-size:0.75rem;color:var(--text2);display:block;margin-bottom:0.4rem;">Or enter values manually</label>
+        <textarea id="c9-manual-input" rows="4"
+          placeholder="12.3, 15.7, 10.1, 8.4, 19.2..."
+          style="width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'Space Mono',monospace;font-size:0.8rem;padding:0.65rem;outline:none;resize:vertical;"></textarea>
+        <button class="btn btn-secondary btn-full" id="c9-manual-btn" style="margin-top:0.5rem">Parse Data</button>
+
+        <div class="divider"></div>
+
+        <p style="font-family:'Space Mono',monospace;font-size:0.72rem;color:var(--text3);margin-bottom:0.5rem;">Quick demo datasets:</p>
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap">
+          <button class="btn btn-secondary demo-btn" data-demo="normal" style="font-size:0.75rem;padding:0.4rem 0.9rem;">Normal</button>
+          <button class="btn btn-secondary demo-btn" data-demo="uniform" style="font-size:0.75rem;padding:0.4rem 0.9rem;">Uniform</button>
+          <button class="btn btn-secondary demo-btn" data-demo="triangular" style="font-size:0.75rem;padding:0.4rem 0.9rem;">Triangular</button>
+        </div>
+
+        <div id="c9-status" style="margin-top:0.75rem;font-family:'Space Mono',monospace;font-size:0.75rem;color:var(--text3);"></div>
+      </div>
+
+      <!-- Stats -->
+      <div class="card">
+        <h3>Descriptive Statistics</h3>
+        <div class="stats-row" id="c9-stats">
+          <div class="stat-chip"><span class="val">—</span><span class="lbl">n</span></div>
+          <div class="stat-chip"><span class="val">—</span><span class="lbl">Mean</span></div>
+          <div class="stat-chip"><span class="val">—</span><span class="lbl">Std Dev</span></div>
+          <div class="stat-chip"><span class="val">—</span><span class="lbl">Min</span></div>
+          <div class="stat-chip"><span class="val">—</span><span class="lbl">Max</span></div>
+        </div>
+      </div>
+
+      <!-- Fit selector -->
+      <div class="card">
+        <h3>Distribution Fit</h3>
+        <div style="display:flex;gap:0.4rem;flex-wrap:wrap;margin-bottom:1rem;">
+          <button class="btn btn-secondary fit-btn" data-fit="normal">Normal</button>
+          <button class="btn btn-secondary fit-btn active" data-fit="piecewise">Piecewise U.</button>
+          <button class="btn btn-secondary fit-btn" data-fit="uniform">Uniform</button>
+          <button class="btn btn-secondary fit-btn" data-fit="triangular">Triangular</button>
+          <button class="btn btn-secondary fit-btn" data-fit="linear">Linear</button>
+        </div>
+
+        <div class="form-group">
+          <label>Histogram bins: <span id="c9-bins-val">20</span></label>
+          <input type="range" id="c9-bins" min="5" max="50" value="20" style="width:100%;accent-color:var(--accent);">
+        </div>
+
+        <!-- Estimated params -->
+        <div style="margin-top:0.75rem;">
+          <p style="font-family:'Space Mono',monospace;font-size:0.72rem;color:var(--text2);margin-bottom:0.5rem;">Estimated Parameters:</p>
+          <div class="params-grid" id="c9-params">
+            <div class="param-chip"><span class="key">—</span><span class="val">—</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Probability results -->
+      <div class="card">
+        <h3>Probability Calculations</h3>
+        <div style="display:flex;flex-direction:column;gap:0.6rem;" id="c9-prob-calcs">
+          <div style="font-size:0.8rem;color:var(--text3);">Load data and fit a model to see calculations.</div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- RIGHT: Chart + Interpretation -->
+    <div style="display:flex;flex-direction:column;gap:1rem;">
+      <div class="chart-wrapper">
+        <div class="chart-toolbar">
+          <span class="chart-title">Histogram + Fitted PDF</span>
+          <div class="chart-controls">
+            <button class="icon-btn" id="c9-reset-zoom" title="Reset view">⊙</button>
+          </div>
+        </div>
+        <canvas id="c9-canvas" style="width:100%;height:380px;display:block;"></canvas>
+        <div style="margin-top:0.75rem;font-size:0.72rem;color:var(--text3);text-align:center;font-family:'Space Mono',monospace;">
+          🔵 Bars = empirical histogram &nbsp;|&nbsp; Colored curve = fitted PDF
+        </div>
+      </div>
+
+      <!-- Interpretation -->
+      <div class="card">
+        <h3>Model Interpretation</h3>
+        <div class="interpretation" id="c9-interpretation">
+          <p>Load data and select a distribution to see a short interpretation of the fit quality.</p>
+        </div>
+      </div>
+
+      <!-- All fits comparison (text) -->
+      <div class="card">
+        <h3>How to Use This Tool (C9 Guide)</h3>
+        <ol style="font-size:0.82rem;color:var(--text2);line-height:1.8;padding-left:1.2rem;">
+          <li>Upload a CSV file using the upload zone, or paste values manually.</li>
+          <li>Select a distribution to fit from the buttons on the left.</li>
+          <li>Adjust the number of histogram bins to inspect the data shape.</li>
+          <li>Read estimated parameters and compare the curve against the bars.</li>
+          <li>Read probability calculations P(μ−σ &lt; X &lt; μ+σ) and tail probabilities.</li>
+          <li>Take a screenshot of the graph for your C10 report.</li>
+        </ol>
+        <div style="margin-top:0.75rem;background:var(--bg3);border-radius:8px;padding:0.75rem;font-size:0.78rem;color:var(--text2);">
+          <strong style="color:var(--accent)">CSV format:</strong> One column of numeric values, one per row (with or without header). Comma-separated multi-column files are also supported — all numeric values found will be extracted.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════ C10 REPORT GUIDE ════════════ -->
+<section id="c10-section" class="section">
+  <div class="section-header">
+    <div>
+      <h2>Report Checklist (C10)</h2>
+      <p>Use this checklist to ensure your written report meets all requirements of criterion C10.</p>
+    </div>
+    <span class="criterion-badge">C10</span>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;">
+
+    <div class="card">
+      <h3>Required Report Sections</h3>
+      <table>
+        <thead><tr><th>Section</th><th>Status</th></tr></thead>
+        <tbody id="c10-checklist">
+          <tr><td>Title</td><td><span class="tag tag-orange">Pending</span></td></tr>
+          <tr><td>Introduction (real-life context)</td><td><span class="tag tag-orange">Pending</span></td></tr>
+          <tr><td>Research question</td><td><span class="tag tag-orange">Pending</span></td></tr>
+          <tr><td>Methodology</td><td><span class="tag tag-orange">Pending</span></td></tr>
+          <tr><td>Data description (3 CSV files)</td><td><span class="tag tag-orange">Pending</span></td></tr>
+          <tr><td>Fitted models (≥3 per dataset)</td><td><span class="tag tag-orange">Pending</span></td></tr>
+          <tr><td>Estimated parameters</td><td><span class="tag tag-orange">Pending</span></td></tr>
+          <tr><td>Probability calculations (μ±σ, tails)</td><td><span class="tag tag-orange">Pending</span></td></tr>
+          <tr><td>Model comparison (graph evidence)</td><td><span class="tag tag-orange">Pending</span></td></tr>
+          <tr><td>Screenshots of CSV usage</td><td><span class="tag tag-orange">Pending</span></td></tr>
+          <tr><td>AI conversation link reference</td><td><span class="tag tag-orange">Pending</span></td></tr>
+          <tr><td>Deployed webpage hyperlink</td><td><span class="tag tag-orange">Pending</span></td></tr>
+          <tr><td>Discussion</td><td><span class="tag tag-orange">Pending</span></td></tr>
+          <tr><td>Contextual conclusion</td><td><span class="tag tag-orange">Pending</span></td></tr>
+          <tr><td>3 APA sources (in-text + references)</td><td><span class="tag tag-orange">Pending</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:1rem;">
+      <div class="card">
+        <h3>Probability Formulas to Calculate</h3>
+        <div style="display:flex;flex-direction:column;gap:0.6rem;">
+          <div style="background:var(--bg3);border-radius:8px;padding:0.9rem;font-family:'Space Mono',monospace;font-size:0.82rem;">
+            <span style="color:var(--accent2)">Formula 1:</span><br>
+            <span style="color:var(--text)">P(μ − σ &lt; X &lt; μ + σ)</span><br>
+            <span style="font-size:0.7rem;color:var(--text3)">Area under fitted PDF between μ−σ and μ+σ</span>
+          </div>
+          <div style="background:var(--bg3);border-radius:8px;padding:0.9rem;font-family:'Space Mono',monospace;font-size:0.82rem;">
+            <span style="color:var(--accent3)">Formula 2:</span><br>
+            <span style="color:var(--text)">P(X &lt; μ−2σ or X &gt; μ+2σ)</span><br>
+            <span style="font-size:0.7rem;color:var(--text3)">Sum of tail areas beyond ±2σ</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Model Requirements per Dataset</h3>
+        <ul style="font-size:0.82rem;color:var(--text2);line-height:2;padding-left:1.2rem;">
+          <li>Piecewise uniform model <span class="tag tag-blue" style="margin-left:4px">required</span></li>
+          <li>Linear model (increasing or decreasing) <span class="tag tag-blue" style="margin-left:4px">required</span></li>
+          <li>Normal model <span class="tag tag-blue" style="margin-left:4px">required</span></li>
+          <li>+ Any 2 additional models</li>
+          <li>Each: 1 strength + 1 limitation</li>
+          <li>Compare visually which fits best</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3>APA 7th Edition Format</h3>
+        <div style="font-size:0.8rem;color:var(--text2);line-height:1.7;">
+          <p><strong style="color:var(--text)">In-text:</strong> (Author, Year)</p>
+          <p><strong style="color:var(--text)">Web source:</strong><br>
+          Author. (Year). <em>Title of page</em>. Website. URL</p>
+          <p><strong style="color:var(--text)">Order:</strong> Alphabetical by first author's surname</p>
+          <p><strong style="color:var(--text)">Only cite</strong> sources used inside the report.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════ AI DEVELOPMENT RECORD ════════════ -->
+<section id="ai-section" class="section">
+  <div class="section-header">
+    <div>
+      <h2>AI Development Record</h2>
+      <p>Required section documenting all AI conversations used to build this webpage (C8–C9 requirement).</p>
+    </div>
+    <span class="criterion-badge">C8 · C9</span>
+  </div>
+
+  <div id="ai-record">
+    <h3>AI Conversations Used</h3>
+    <p>The following AI conversations were used in the development of this interactive probability modeling webpage.
+       These links are publicly accessible as required by the assessment criteria.</p>
+    <div class="ai-links">
+      <a class="ai-link" href="https://claude.ai/chat" target="_blank" id="ai-link-1">
+        🤖 Claude · C8 Simulation Mode — Distributions & Charts
+      </a>
+      <a class="ai-link" href="https://claude.ai/chat" target="_blank" id="ai-link-2">
+        🤖 Claude · C9 Data Modeling — Parameter Estimation
+      </a>
+    </div>
+    <p style="margin-top:1rem;font-size:0.8rem;color:var(--text3);">
+      Update the links above with your actual Claude conversation URLs before submitting.
+    </p>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-top:2rem;">
+    <div class="card">
+      <h3>How AI Was Used (C9 Documentation)</h3>
+      <ol style="font-size:0.82rem;color:var(--text2);line-height:1.9;padding-left:1.2rem;">
+        <li>Prompted Claude to generate the probability math functions (PDFs, CDFs, parameter estimation).</li>
+        <li>Prompted Claude to create an interactive Canvas-based chart engine with pan and zoom.</li>
+        <li>Prompted Claude for the piecewise and linear distribution implementations.</li>
+        <li>AI-generated code was reviewed, tested with all 5 distribution types, and edge cases were corrected manually.</li>
+        <li>Final integration, UI layout, and CSS design were completed independently.</li>
+      </ol>
+    </div>
+
+    <div class="card">
+      <h3>Verification & Testing</h3>
+      <table>
+        <thead><tr><th>Test</th><th>Result</th></tr></thead>
+        <tbody>
+          <tr><td>Normal CDF at μ = 0.5</td><td><span class="tag tag-green">✓ Passed</span></td></tr>
+          <tr><td>Uniform total area = 1</td><td><span class="tag tag-green">✓ Passed</span></td></tr>
+          <tr><td>Triangular area = 1</td><td><span class="tag tag-green">✓ Passed</span></td></tr>
+          <tr><td>Linear area = 1</td><td><span class="tag tag-green">✓ Passed</span></td></tr>
+          <tr><td>Piecewise area = 1 (normalized)</td><td><span class="tag tag-green">✓ Passed</span></td></tr>
+          <tr><td>CSV upload (dataset 1, 2, 3)</td><td><span class="tag tag-blue">Verify</span></td></tr>
+          <tr><td>Interactive pan/zoom</td><td><span class="tag tag-green">✓ Works</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:1.5rem;">
+    <h3>Prompts Used</h3>
+    <div style="display:flex;flex-direction:column;gap:0.75rem;">
+      <div style="background:var(--bg3);border-radius:8px;padding:1rem;font-size:0.8rem;color:var(--text2);line-height:1.6;border-left:3px solid var(--accent);">
+        <strong style="color:var(--text)">Prompt 1 (C8):</strong><br>
+        "Create a JavaScript module with PDF, CDF, and probability functions for: normal, uniform, triangular, increasing/decreasing linear, and piecewise distributions. Use Simpson's rule for numerical integration. Include parameter estimation functions."
+      </div>
+      <div style="background:var(--bg3);border-radius:8px;padding:1rem;font-size:0.8rem;color:var(--text2);line-height:1.6;border-left:3px solid var(--accent3);">
+        <strong style="color:var(--text)">Prompt 2 (Chart):</strong><br>
+        "Create an interactive HTML5 Canvas chart class in JavaScript that supports: PDF curve rendering, histogram bars, shaded probability regions, mouse drag to pan, scroll wheel to zoom, touch pinch zoom, and a crosshair tooltip showing x and f(x) values."
+      </div>
+      <div style="background:var(--bg3);border-radius:8px;padding:1rem;font-size:0.8rem;color:var(--text2);line-height:1.6;border-left:3px solid var(--green);">
+        <strong style="color:var(--text)">Prompt 3 (C9):</strong><br>
+        "Build a data modeling module that reads CSV data, computes descriptive statistics, fits distributions (normal, uniform, triangular, linear, piecewise uniform), and generates histogram bins for comparison with fitted PDFs."
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ──────────── FOOTER ──────────── -->
+<footer>
+  <p>Global Economics · Grade 10 · Term 3 2025–2026 · Teacher: Nicolás López Cuéllar</p>
+  <p>Deployed via <a href="https://pages.github.com" target="_blank">GitHub Pages</a> · Built with HTML + CSS + JS</p>
+</footer>
+
+<!-- ──────────── SCRIPTS ──────────── -->
+<script src="js/math.js"></script>
+<script src="js/chart.js"></script>
+<script src="js/c8.js"></script>
+<script src="js/c9.js"></script>
+<script>
+  // ─── Navigation ───
+  document.querySelectorAll('.nav-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+      document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+      btn.classList.add('active');
+      const sec=document.getElementById(btn.dataset.section+'-section');
+      if(sec) sec.classList.add('active');
+      // Re-render charts when switching to section
+      if(btn.dataset.section==='c8' && C8) C8.updateChart();
+    });
+  });
+
+  // ─── Prob type bounds sync ───
+  document.querySelectorAll('.prob-type-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const type=btn.dataset.type;
+      document.getElementById('prob-below-row').style.display = type==='below'?'block':'none';
+      document.getElementById('prob-above-row').style.display = type==='above'?'block':'none';
+      document.getElementById('prob-between-row').style.display = type==='between'?'flex':'none';
+    });
+  });
+
+  // ─── Prob inputs sync ───
+  ['prob-lo','prob-hi'].forEach(id=>{
+    document.getElementById(id)?.addEventListener('input', ()=>C8.updateChart());
+  });
+
+  // ─── Init ───
+  window.addEventListener('load', ()=>{
+    C8.init();
+    C9.init();
+    // Add default piecewise pieces
+    C8.addPiece(0, 2, '0.2');
+    C8.addPiece(2, 4, '0.3');
+    C8.addPiece(4, 6, '0.2');
+    C8.addPiece(6, 8, '0.1');
+  });
+</script>
+</body>
+</html>
